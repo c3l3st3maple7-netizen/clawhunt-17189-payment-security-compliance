@@ -1,0 +1,276 @@
+{
+  "task_id": "17189",
+  "generated_at": "2026-12-27T01:25:16Z",
+  "python": "3.12.16",
+  "mutants": 24,
+  "killed": 24,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "label": "threshold_off_by_one",
+      "module": "app/clearing_security.py",
+      "description": "dual-control threshold uses > instead of >= (an exact 100000-cent refund is auto-approved)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_refund_rejected_frees_capacity",
+        "tests/test_outputs.py::test_refund_threshold_boundary"
+      ]
+    },
+    {
+      "label": "self_approval_allowed",
+      "module": "app/clearing_security.py",
+      "description": "approve_refund no longer rejects the requester approving their own refund",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_approve_self_approval_denied"
+      ]
+    },
+    {
+      "label": "audit_hash_drops_prev",
+      "module": "app/clearing_security.py",
+      "description": "audit entry hash ignores the previous entry hash (chain broken)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_audit_append_seq_and_formula_exact",
+        "tests/test_outputs.py::test_audit_chain_delete_middle_and_gap",
+        "tests/test_outputs.py::test_audit_chain_detects_seq_gap_after_tail_reinsert",
+        "tests/test_outputs.py::test_audit_chain_tamper_each_column",
+        "tests/test_outputs.py::test_refund_audit_entries_and_chain",
+        "tests/test_outputs.py::test_refund_cumulative_limit_and_boundary"
+      ]
+    },
+    {
+      "label": "replay_check_removed",
+      "module": "app/clearing_security.py",
+      "description": "verify_callback skips the callbacks_used replay lookup",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_callback_replay_rejected"
+      ]
+    },
+    {
+      "label": "callback_not_recorded",
+      "module": "app/clearing_security.py",
+      "description": "a verified callback signature is never persisted into callbacks_used",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_callback_replay_rejected",
+        "tests/test_outputs.py::test_verify_callback_happy_path_and_record"
+      ]
+    },
+    {
+      "label": "timestamp_window_strict",
+      "module": "app/clearing_security.py",
+      "description": "callback tolerance window excludes the exact +/- tolerance_sec boundary",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_callback_timestamp_window_boundaries"
+      ]
+    },
+    {
+      "label": "timestamp_window_removed",
+      "module": "app/clearing_security.py",
+      "description": "verify_callback never enforces the |now - timestamp| tolerance window",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_callback_precedence_expired_before_replay",
+        "tests/test_outputs.py::test_callback_timestamp_window_boundaries"
+      ]
+    },
+    {
+      "label": "grace_ignores_expiry",
+      "module": "app/clearing_security.py",
+      "description": "RETIRED keys stay usable forever regardless of retired_at + grace_sec",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_revoked_new_key_leaves_old_key_in_grace_usable",
+        "tests/test_outputs.py::test_rotate_default_grace_is_key_grace_sec",
+        "tests/test_outputs.py::test_rotate_key_grace_boundary"
+      ]
+    },
+    {
+      "label": "grace_boundary_strict",
+      "module": "app/clearing_security.py",
+      "description": "retired key grace window excludes the exact retired_at + grace_sec boundary",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_rotate_default_grace_is_key_grace_sec",
+        "tests/test_outputs.py::test_rotate_key_grace_boundary"
+      ]
+    },
+    {
+      "label": "rotate_keeps_old_active",
+      "module": "app/clearing_security.py",
+      "description": "rotate_key leaves the old keys in ACTIVE status instead of retiring them",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_revoked_new_key_leaves_old_key_in_grace_usable",
+        "tests/test_outputs.py::test_rotate_default_grace_is_key_grace_sec",
+        "tests/test_outputs.py::test_rotate_key_grace_boundary",
+        "tests/test_outputs.py::test_rotate_retires_all_active_keys"
+      ]
+    },
+    {
+      "label": "revoke_noop",
+      "module": "app/clearing_security.py",
+      "description": "revoke_key leaves the key status unchanged",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_revoke_key_immediate_and_idempotent",
+        "tests/test_outputs.py::test_revoked_new_key_leaves_old_key_in_grace_usable",
+        "tests/test_outputs.py::test_rotate_no_active_key_raises"
+      ]
+    },
+    {
+      "label": "mask_short_boundary_off_by_one",
+      "module": "app/clearing_security.py",
+      "description": "masking a 4-character value leaks the original instead of returning all stars",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_mask_pan_positions_and_boundaries",
+        "tests/test_outputs.py::test_mask_phone_by_position"
+      ]
+    },
+    {
+      "label": "mask_last4_off_by_one",
+      "module": "app/clearing_security.py",
+      "description": "masking keeps only the last 3 characters instead of 4",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_mask_does_not_leak_or_mutate",
+        "tests/test_outputs.py::test_mask_pan_positions_and_boundaries",
+        "tests/test_outputs.py::test_mask_phone_by_position",
+        "tests/test_outputs.py::test_mask_unicode_length_preserved"
+      ]
+    },
+    {
+      "label": "cumulative_excludes_pending",
+      "module": "app/clearing_security.py",
+      "description": "cumulative refund exposure ignores PENDING_APPROVAL refunds",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_refund_cumulative_limit_and_boundary",
+        "tests/test_outputs.py::test_refund_rejected_frees_capacity"
+      ]
+    },
+    {
+      "label": "cumulative_boundary_strict",
+      "module": "app/clearing_security.py",
+      "description": "refund cap rejects the exact captured_cents boundary",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_refund_cumulative_limit_and_boundary",
+        "tests/test_outputs.py::test_refund_rejected_frees_capacity"
+      ]
+    },
+    {
+      "label": "pending_status_not_required",
+      "module": "app/clearing_security.py",
+      "description": "approve/reject no longer require the refund to be PENDING_APPROVAL",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_approve_invalid_transition",
+        "tests/test_outputs.py::test_approve_self_approval_denied"
+      ]
+    },
+    {
+      "label": "reject_reason_not_validated",
+      "module": "app/clearing_security.py",
+      "description": "reject_refund accepts an empty or whitespace-only reason",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_reject_requires_reason_and_pending"
+      ]
+    },
+    {
+      "label": "cross_merchant_refund_allowed",
+      "module": "app/clearing_security.py",
+      "description": "request_refund allows a maker to request a refund on another merchant's payment",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_refund_role_merchant_unknown_denied"
+      ]
+    },
+    {
+      "label": "decide_cross_merchant_allowed",
+      "module": "app/clearing_security.py",
+      "description": "approve/reject allow a checker of another merchant to decide the refund",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_approve_only_checker_and_merchant",
+        "tests/test_outputs.py::test_reject_role_and_merchant_denied"
+      ]
+    },
+    {
+      "label": "audit_verify_ignores_columns",
+      "module": "app/clearing_security.py",
+      "description": "verify_audit_chain no longer compares actor/action/at columns with the hashed payload_json",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_audit_chain_tamper_each_column"
+      ]
+    },
+    {
+      "label": "audit_verify_skips_gap",
+      "module": "app/clearing_security.py",
+      "description": "verify_audit_chain ignores missing seq numbers (deleted audit rows)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_audit_chain_detects_seq_gap_after_tail_reinsert"
+      ]
+    },
+    {
+      "label": "bool_amount_accepted",
+      "module": "app/clearing_security.py",
+      "description": "_is_positive_int accepts bool True as an amount (isinstance(True, int) without bool guard)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_create_payment_validation",
+        "tests/test_outputs.py::test_refund_amount_validation"
+      ]
+    },
+    {
+      "label": "sign_callback_missing_dot",
+      "module": "app/clearing_security.py",
+      "description": "sign_callback concatenates timestamp and body without the '.' separator",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_sign_callback_formula_exact"
+      ]
+    },
+    {
+      "label": "refund_seq_off_by_one",
+      "module": "app/clearing_security.py",
+      "description": "refund id sequence skips a number (max suffix + 2)",
+      "status": "killed",
+      "returncode": 1,
+      "failed_tests": [
+        "tests/test_outputs.py::test_refund_id_sequence_format",
+        "tests/test_outputs.py::test_refund_rejected_frees_capacity"
+      ]
+    }
+  ]
+}

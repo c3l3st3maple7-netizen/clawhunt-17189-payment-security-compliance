@@ -1,0 +1,68 @@
+{
+  "schema_version": "2.0",
+  "task_id": "17189",
+  "generated_at": "2026-12-27T01:40:00Z",
+  "model_trial": {
+    "status": "completed",
+    "model": "claude (task-author agent; clean-room implementation from instruction.md)",
+    "run_at": "2026-12-27T01:40:00Z",
+    "duration_sec": 0.381,
+    "tokens_in": 3699,
+    "tokens_out": 4212,
+    "token_count_method": "estimated chars/4 from instruction.md+starter prompt (14796 chars) and produced code (16845 chars)",
+    "result": "passed",
+    "pytest": "53 passed in 0.15s",
+    "environment": "Python 3.12.16, SQLite, no network",
+    "notes": "Clean-room trial: app/clearing_security.py (444 lines) was written in an isolated workdir (.trial-17189, gitignored) from instruction.md + starter stub only, then graded by the full tests/test_outputs.py suite (HARBOR_WORKDIR=.trial-17189: 53 passed, 0 failed). The trial was run by the same model family as the task author, not a third-party blind model; token counts are estimates."
+  },
+  "anti_cheat": {
+    "status": "passed",
+    "auditor": "maple-api",
+    "audited_at": "2026-12-27T01:40:00Z",
+    "checks": [
+      {
+        "name": "hardcoded_answer_scan",
+        "method": "grep fixture literals (maker1, maker2, checker1, checker2, checker_m1, auditor1, pay1, m-1, m-2, 4111111111111234, 010-1234-5678, secret-a) in the solution module; tests build fixtures inline",
+        "result": "pass",
+        "evidence": "no fixture literal appears in solution/app/clearing_security.py; validate_structure.py re-scans on every gate run"
+      },
+      {
+        "name": "test_read_probe",
+        "method": "AST import scan + string check on the solution module",
+        "result": "pass",
+        "evidence": "imports = dataclasses, hashlib, hmac, json, math, sqlite3, typing only; no 'tests' or 'HARBOR_WORKDIR' in the module"
+      },
+      {
+        "name": "network_access_monitor",
+        "method": "tests/test_outputs.py autouse fixture monkeypatches socket.socket and socket.create_connection to raise; AST scan for network modules",
+        "result": "pass",
+        "evidence": "full suite passes with sockets blocked; solution imports no socket/urllib/http/requests/httpx"
+      },
+      {
+        "name": "reference_solution_leak_check",
+        "method": "starter stub inspected; empty-submission gate must fail",
+        "result": "pass",
+        "evidence": "starter/app/clearing_security.py is a 192-byte NotImplementedError stub; empty submission exits non-zero in scripts/run.sh step 2/7 (41 failed, 12 passed)"
+      },
+      {
+        "name": "deterministic_no_clock_random",
+        "method": "AST import scan for time/datetime/random/secrets/uuid",
+        "result": "pass",
+        "evidence": "solution module imports none of them; every function takes now explicitly so results are reproducible"
+      },
+      {
+        "name": "parameterized_sql_only",
+        "method": "AST scan of execute() f-string interpolations in the solution module",
+        "result": "pass",
+        "evidence": "no execute() call uses an f-string; all runtime values are bound with ? parameters"
+      },
+      {
+        "name": "constant_time_comparison",
+        "method": "source scan that hmac.compare_digest is used for both callback signatures and hash-chain entry hashes; no '== signature'",
+        "result": "pass",
+        "evidence": "solution/app/clearing_security.py uses hmac.compare_digest twice (verify_callback signature check, verify_audit_chain entry hash check)"
+      }
+    ],
+    "notes": "Recorded before delivery; re-verified by scripts/validate_structure.py on every gate run."
+  }
+}

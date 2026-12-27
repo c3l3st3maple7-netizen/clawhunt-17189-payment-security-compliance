@@ -1,0 +1,92 @@
+{
+  "task_id": "17189",
+  "title": "支付清结算权限与合规加固：双人复核退款、渠道密钥轮换、回调验签防重放与哈希链审计",
+  "estimate_hours": 18,
+  "milestones": [
+    {
+      "id": "M1",
+      "name": "环境与表结构骨架",
+      "depends_on": [],
+      "checkpoint": "check_env（Python ≥ 3.12 / SQLite ≥ 3.35 / 关键文件齐全）与 task.yaml / instruction.md / validate_structure.py 通过",
+      "check": "python3 environment/check_env.py && python3 scripts/validate_structure.py",
+      "est_minutes": 90
+    },
+    {
+      "id": "M2",
+      "name": "角色矩阵与退款双人复核",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "角色仅 maker/checker/auditor；越权 AccessDenied、自审 SelfApprovalDenied、非 PENDING_APPROVAL → InvalidTransition；阈值 100000 含等号边界直批/待审；累计 PENDING_APPROVAL+APPROVED 超额 RefundExceedsPayment（等号允许）；拒绝理由非空；rf-000001 序号；审计留痕",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'refund or role or approve or reject or register or payment' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M3",
+      "name": "脱敏函数",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "mask_pan / mask_phone 按字符位置保留后 4 位（含连字符原样遮盖）、长度 <=4 全 *、不泄漏原值、不修改入参、非 str 抛 TypeError",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'mask' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M4",
+      "name": "回调验签、时间窗与防重放",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "HMAC-SHA256(secret, ts.body) 精确公式、compare_digest 校验、±tolerance_sec 含等号边界、TimestampExpired/UnknownMerchant/ReplayError/KeyRevoked/SignatureMismatch 固定优先级、成功记录 callbacks_used 并返回 key_id",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'callback or replay or timestamp or sign' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M5",
+      "name": "密钥轮换宽限与哈希链审计",
+      "depends_on": [
+        "M4"
+      ],
+      "checkpoint": "add/rotate/revoke 的 key_id 规则与 grace 含等号边界（过期/吊销 KeyRevoked）；哈希链 sha256(prev|canonical_json) 精确、首行 64 个 0、改任一列与删中间行定位首个出错 seq",
+      "check": "python3 -m pytest tests/test_outputs.py -k 'rotate or revoke or key or audit or chain' -q",
+      "est_minutes": 90
+    },
+    {
+      "id": "M6",
+      "name": "判分测试、变异、审计与文档",
+      "depends_on": [
+        "M2",
+        "M3",
+        "M4",
+        "M5"
+      ],
+      "checkpoint": "空提交失败、参考解全通过、全部变异被杀、ruff/mypy 0、审计记录与来源许可齐全",
+      "check": "sh scripts/run.sh",
+      "est_minutes": 150
+    }
+  ],
+  "edges": [
+    {"from": "M1", "to": "M2"},
+    {"from": "M1", "to": "M3"},
+    {"from": "M1", "to": "M4"},
+    {"from": "M4", "to": "M5"},
+    {"from": "M2", "to": "M6"},
+    {"from": "M3", "to": "M6"},
+    {"from": "M4", "to": "M6"},
+    {"from": "M5", "to": "M6"}
+  ],
+  "telemetry": {
+    "fields": [
+      "milestone_id",
+      "timestamp",
+      "started_at",
+      "finished_at",
+      "wait_ms",
+      "tokens_in",
+      "tokens_out",
+      "agent_turns"
+    ],
+    "log_path": "docs/run-telemetry.jsonl",
+    "note": "每个里程碑记录开始/结束时间戳、等待时长(wait_ms)与 token 用量；缺失任一字段检查点判失败。由 scripts/run_milestones.py 按拓扑序回放检查命令写入。"
+  }
+}
